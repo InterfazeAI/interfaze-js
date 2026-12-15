@@ -88,6 +88,27 @@ describe("input builders", () => {
     expect(part.input_audio.format).toBe("wav");
   });
 
+  it.each([
+    ["https://cdn.example.com/voicemail/12345"],
+    ["https://cdn.example.com/voicemail/12345?sig=a.b"],
+    ["https://cdn.example.com?id=1"],
+    ["https://cdn.example.com"],
+    ["v1.2/voicemail"],
+    ["C:\\v1.2\\voicemail"],
+    [".clip"],
+    ["clip."],
+  ])("audio() falls back to wav when %s has no file extension", (src) => {
+    const part = inputs.audio(src) as { input_audio: { format: string } };
+    expect(part.input_audio.format).toBe("wav");
+  });
+
+  it("audio() reads the extension past a query string or fragment", () => {
+    for (const src of ["https://cdn.example.com/voicemail/12345.mp3?sig=abc", "https://cdn.example.com/a.mp3#t=1"]) {
+      const part = inputs.audio(src) as { input_audio: { format: string } };
+      expect(part.input_audio.format).toBe("mp3");
+    }
+  });
+
   it("video() rides on file with the right file_data", () => {
     const part = inputs.video(ASSETS.video) as { type: string; file: { file_data: string; format?: string } };
     expect(part.type).toBe("file");
