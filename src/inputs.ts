@@ -40,8 +40,12 @@ const EXT_MIME: Record<string, string> = {
 function mimeFromDataUrl(s: string): string | undefined {
   return s.startsWith("data:") ? s.slice(5).split(/[;,]/)[0] || undefined : undefined;
 }
+/** Lowercased extension of the last path segment, or undefined when it has none. */
 function extOf(urlOrName: string): string | undefined {
-  return urlOrName.split(/[?#]/)[0]?.split(".").pop()?.toLowerCase();
+  const path = urlOrName.replace(/^[a-z][a-z0-9+.-]*:\/\/[^/?#]*/i, "").replace(/[?#].*$/s, "");
+  const name = path.slice(Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\")) + 1);
+  const dot = name.lastIndexOf(".");
+  return dot > 0 && dot < name.length - 1 ? name.slice(dot + 1).toLowerCase() : undefined;
 }
 function assertAllowed(mime: string | undefined): void {
   if (mime && (BLACKLISTED_FORMATS as readonly string[]).includes(mime)) {
